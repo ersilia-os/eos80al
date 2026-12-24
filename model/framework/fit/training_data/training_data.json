@@ -1,0 +1,136 @@
+{
+  "eos_id": "eos80al",
+  "slug": "hit-locator-similarity",
+  "task": "Sampling",
+  "subtask": "Similarity search",
+  "status": "partial",
+  "caveat": "The searched library is stored here. The three embedding models (same weights as eos8nyg) are recorded by their pretraining data; only Mol-JEPA's and PubChem18 can be downloaded. The library is commercial Enamine catalogue data: check Enamine's terms before reuse.",
+  "licence_note": "The entries carry different licences: Enamine terms for the library, NOASSERTION for PubChem18, CC BY-NC 4.0 for the Mol-JEPA dataset; the unreleased REAL subset would be under Enamine's terms. Licence values are copied from the December record and are under review.",
+  "label_origin": "none",
+  "negatives": "none",
+  "training_subset": "full",
+  "data_match": "exact",
+  "libraries": [
+    {
+      "name": "enamine-hit-locator-460k",
+      "status": "stored",
+      "dataset_role": "search-library",
+      "dataset": "Enamine Hit Locator Library (plated), as processed by Ersilia (enamine_hit_locator_460k_v0)",
+      "file": "data/enamine_hll_460K_v0.csv",
+      "n_rows": 460160,
+      "label_type": "none",
+      "n_excluded": 0,
+      "n_dropped": 0,
+      "n_unparseable_smiles": 0,
+      "source": "s3://eosvc-models-public/eos80al/model/checkpoints/library/library.db",
+      "dataset_url": "https://enamine.net/compound-libraries/diversity-libraries/hit-locator-library-460",
+      "source_key": "table library (smiles, id)",
+      "data_license": "LicenseRef-Enamine-Terms-of-Use",
+      "data_license_source": "https://enamine.net/terms-of-use",
+      "data_license_basis": "database-terms",
+      "reason": "main.py searches the CLAMP, SAND and Mol-JEPA turbovec indexes built over this library and returns its SMILES from checkpoints/library.db",
+      "evidence": "checkpoints/library/manifest.json (460,160 rows, none skipped); library.db identical, row for row, to s3://eosvc-public/ersilia-model-hub-maintained-inputs/data/processed/enamine_hit_locator_460k_v0/enamine_hit_locator_460k_v0_smiles_ids.csv; ersilia-model-hub-maintained-inputs scripts/processing/01_chemical_libraries_processing.py",
+      "confidence": "high",
+      "note": "Commercial Enamine catalogue data under Enamine's terms, stored in the public bucket because the same SMILES and Z-IDs are already public in this model's checkpoints/library.db (decision of 2 December 2026)."
+    },
+    {
+      "name": "pubchem18-clamp",
+      "status": "pointer",
+      "dataset_role": "supervised-pretraining",
+      "dataset": "PubChem18 as prepared by the CLAMP authors: molecules, bioassays and assay descriptions (PubChem 2018)",
+      "n_compounds": 2120811,
+      "label_origin": "measured",
+      "reason_code": "public_dataset",
+      "reason": "The authors publish the prepared set (1.6 GB zip), so it is linked.",
+      "dataset_url": "https://cloud.ml.jku.at/s/2ybfLRXWSYb4DZN/download",
+      "data_license": "NOASSERTION",
+      "data_license_source": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "data_license_basis": "database-terms",
+      "copied_from": "eos3l5f",
+      "evidence": "Same weights as eos3l5f: see its record for how the training part was counted.",
+      "confidence": "high",
+      "note": "CLAMP compound encoder (numpy port of the JKU checkpoint, clamp_compound_encoder_v1.npz). Trained on the oldest 60% of the assays, with active and inactive results; the MoleculeNet molecules were not removed.",
+      "training_subset": "none",
+      "data_match": "none",
+      "label_rule": "active or inactive in the PubChem assay",
+      "negatives": "measured"
+    },
+    {
+      "name": "enamine-real-sand",
+      "status": "unreleased",
+      "dataset_role": "supervised-pretraining",
+      "dataset": "Enamine REAL Database, 1% diverse subset; pairs labelled with ROSHAMBO2 3D shape-alignment scores",
+      "n_compounds": 10000000,
+      "label_origin": "computed",
+      "reason_code": "commercial",
+      "reason": "Uses the released sand_no_comp.ckpt (pfizer-opensource/SAND v1.0.0) GINE encoder, loaded from eosvc-backed checkpoints; trained to reproduce shape-overlap rankings. Training set per the ICML 2026 paper: 10M diverse Enamine REAL subset, ChEMBL external test.",
+      "copied_from": "eos5mnx",
+      "evidence": "https://github.com/ersilia-os/eos5mnx model/framework/code/sand_predict.py; https://github.com/pfizer-opensource/SAND README + releases; paper summary https://lacuna.tiptreesystems.com/work/learning-compressed-shape-aware-molecular-representations-for-virtual-screening/wrk_b75812984eead3937eb639b4dbaa583c (openreview.net/forum?id=pB6WAdnRDR blocked by verification); https://enamine.net/terms-of-use",
+      "confidence": "medium",
+      "note": "The 1% diverse REAL subset was not released; Enamine's terms (enamine.net/terms-of-use) forbid redistributing REAL data. SAND encoder from sand_no_comp.ckpt v1.0.0 (numpy port).",
+      "training_subset": "none",
+      "data_match": "none"
+    },
+    {
+      "name": "mol-jepa-dataset",
+      "status": "pointer",
+      "dataset_role": "self-supervised-pretraining",
+      "dataset": "Mol-JEPA multimodal dataset (ChEMBL drug-like subset, TDC ADME/Tox/HTS, PubChem PCBA-1328, nabla2DFT, about 2M Enamine REAL samples, plus computed modalities) (as released on Hugging Face (Flogrammer/Mol-JEPA-dataset))",
+      "n_compounds": 4660000,
+      "reason_code": "too_large",
+      "reason": "243 GB on Hugging Face. Mol-JEPA embeddings (moljepa_4c912b4.safetensors, read as released on Hugging Face) are one of the three searched representations; the model was pretrained by predicting masked modalities",
+      "dataset_url": "https://huggingface.co/datasets/Flogrammer/Mol-JEPA-dataset",
+      "data_license": "CC-BY-NC-4.0",
+      "data_license_source": "https://huggingface.co/datasets/Flogrammer/Mol-JEPA-dataset",
+      "data_license_basis": "deposit-metadata",
+      "copied_from": "eos9q2i",
+      "evidence": "lazy-sim docs/featurizers.md (Mol-JEPA section); arXiv 2608.22642 section 3.1 and Table 1; github.com/Boehringer-Ingelheim/mol-jepa README (dataset link); Hugging Face dataset card (cc-by-nc-4.0)",
+      "confidence": "medium",
+      "note": "The underlying sources keep their own terms (ChEMBL CC-BY-SA-3.0, Enamine REAL terms). The weights are CC BY-NC 4.0 per lazy-sim; the Hugging Face model card says MIT.",
+      "training_subset": "none",
+      "data_match": "none"
+    }
+  ],
+  "approvals": [
+    {
+      "gate": "data",
+      "decision": "store it, public",
+      "by": "GemmaTuron",
+      "date": "2026-12-02",
+      "note": "pointer rows copied from eos8nyg"
+    },
+    {
+      "gate": "mapping",
+      "decision": "ok",
+      "by": "GemmaTuron",
+      "date": "2026-12-02",
+      "note": "same roles as eos8nyg"
+    },
+    {
+      "gate": "licence",
+      "decision": "LicenseRef-Enamine-Terms-of-Use",
+      "by": "GemmaTuron",
+      "date": "2026-12-02",
+      "note": "non-proprietary name chosen so the record stays public; already public in checkpoints"
+    },
+    {
+      "gate": "bucket",
+      "decision": "public",
+      "by": "GemmaTuron",
+      "date": "2026-12-02",
+      "note": ""
+    },
+    {
+      "gate": "upload",
+      "decision": "upload and push",
+      "by": "GemmaTuron",
+      "date": "2026-12-02",
+      "note": ""
+    }
+  ],
+  "migration": {
+    "from": "skill-built record (training_data.json, manifest.csv, provenance.csv)",
+    "collected": "2 December 2026",
+    "converted": "2026-12-21"
+  }
+}
